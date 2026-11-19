@@ -55,4 +55,9 @@ cat-linear:
 cat-tree:
 	@cat /proc/task_lister_tree
 
-.PHONY: all module tools clean info load unload test dmesg cat-linear cat-tree
+# Generate presentation deck
+ppt:
+	@python3 scripts/generate_ppt.py
+	@libreoffice --headless --convert-to pdf presentation/task_lister_presentation.pptx --outdir presentation/
+
+.PHONY: all module tools clean info load unload test dmesg cat-linear cat-tree ppt

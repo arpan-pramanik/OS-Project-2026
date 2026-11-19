@@ -35,7 +35,11 @@ Output is exposed dynamically to user space through the Virtual File System (`/p
 OS-Project-2026/
 ├── Makefile                     # Standard Kbuild build system
 ├── task_lister.c                # Core kernel module source code
+├── presentation/
+│   ├── task_lister_presentation.pptx  # 16-slide academic presentation deck
+│   └── task_lister_presentation.pdf   # Exported presentation PDF
 ├── scripts/
+│   ├── generate_ppt.py          # Automated PPTX presentation generator
 │   ├── load.sh                  # Automated module build and load script
 │   ├── unload.sh                # Module unload and cleanup script
 │   └── verify.sh                # Test and parity verification suite
@@ -47,16 +51,18 @@ OS-Project-2026/
 │   ├── PRINCIPLES.md            # Operating Systems theory & design principles
 │   ├── HOW_IT_WORKS.md          # In-depth technical breakdown of macros & pointers
 │   ├── PERFORMANCE_ANALYSIS.md  # Algorithmic complexity & syscall overhead analysis
+│   ├── PRESENTATION_SLIDES.md   # Complete slide transcript, speaker script & viva defense
 │   └── USER_GUIDE.md            # Comprehensive user manual & troubleshooting
 └── .gitignore                   # Kernel build artifact exclusion rules
 ```
 
 ---
 
-## Comprehensive Documentation Index
+## Comprehensive Documentation & Presentation Index
 
 For in-depth explanations and academic evaluation, refer to the specialized documentation files:
 
+- [Presentation Slides & Viva Defense](file:///home/arpan/Developments/OS-Project-2026/docs/PRESENTATION_SLIDES.md): Complete slide deck transcript, slide notes, speaker script for each slide, and Q&A defense preparation.
 - [Architecture Guide](file:///home/arpan/Developments/OS-Project-2026/docs/ARCHITECTURE.md): Detailed breakdown of `struct task_struct`, thread groups, circular doubly linked lists, and process tree hierarchy.
 - [Working & Lifecycle Guide](file:///home/arpan/Developments/OS-Project-2026/docs/WORKING.md): Step-by-step walkthrough of module initialization, procfs registration, traversal algorithms, and safe cleanup.
 - [Operating System Principles](file:///home/arpan/Developments/OS-Project-2026/docs/PRINCIPLES.md): Theoretical analysis covering PCB abstraction, RCU synchronization, kernel stack constraints, and VFS mechanics.
