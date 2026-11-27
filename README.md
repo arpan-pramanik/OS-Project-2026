@@ -74,36 +74,32 @@ For in-depth explanations and academic evaluation, refer to the specialized docu
 
 ## Quick Start
 
-### 1. Build Module and Companion Tool
+### 1. One-Command Start (Build, Load & Launch TUI)
 ```bash
-make
+./start.sh
+# or:
+make start
 ```
+This builds the kernel module and userspace tools, prompts for `sudo` to insert `task_lister.ko` if not already loaded, and opens the live interactive curses dashboard.
 
-### 2. Load the Kernel Module
+### 2. Interactive TUI Shortcuts
+| Key | Action |
+| :--- | :--- |
+| `Tab` | Toggle between **Tabular View** and **Hierarchical Process Tree** |
+| `/` | Live search / filter by PID or process command substring |
+| `s` | Cycle sorting mode (`PID` $\rightarrow$ `PPID` $\rightarrow$ `PRIO` $\rightarrow$ `STATE` $\rightarrow$ `COMM`) |
+| `o` | Toggle sort order (Ascending / Descending) |
+| `u` | Cycle process filter (`ALL` $\rightarrow$ `USER ONLY` $\rightarrow$ `KERNEL ONLY`) |
+| `p` | Pause / resume live auto-refresh |
+| `r` | Force refresh task list from kernel |
+| `↑` / `↓` / `PgUp` / `PgDn` | Navigate and highlight selected process |
+| `q` | Quit dashboard |
+
+### 3. Alternative: CLI Reader with ANSI Color
 ```bash
-# Load via script (requires sudo privileges)
-./scripts/load.sh
+# Launch interactive TUI via reader
+./tools/reader --tui
 
-# Or directly with make
-make load
-```
-
-### 3. Inspect Kernel Ring Buffer Output
-```bash
-make dmesg
-```
-
-### 4. Query Real-Time Tasks via Procfs
-```bash
-# View flat process table
-cat /proc/task_lister
-
-# View hierarchical process tree
-cat /proc/task_lister_tree
-```
-
-### 5. Use Companion CLI Reader
-```bash
 # View only running processes
 ./tools/reader --state R
 

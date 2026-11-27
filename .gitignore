@@ -5,6 +5,8 @@
 *.mod.c
 *.mod.o
 *.o.ur-safe
+tools/reader
+tools/tui
 
 # Kernel build artifacts
 .*.cmd

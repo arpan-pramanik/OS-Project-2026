@@ -2,7 +2,7 @@
  * reader.c - User-space companion utility for task_lister kernel module
  *
  * Demonstrates consuming procfs interfaces from user space and
- * performing client-side filtering and analytics.
+ * performing client-side filtering and analytics with ANSI color support.
  */
 
 #define _GNU_SOURCE
@@ -15,12 +15,25 @@
 #define PROC_LINEAR "/proc/task_lister"
 #define PROC_TREE   "/proc/task_lister_tree"
 
+/* ANSI Color definitions */
+#define ANSI_RESET      "\033[0m"
+#define ANSI_BOLD       "\033[1m"
+#define ANSI_DIM        "\033[2m"
+#define ANSI_GREEN      "\033[1;32m"
+#define ANSI_CYAN       "\033[36m"
+#define ANSI_BOLD_CYAN  "\033[1;36m"
+#define ANSI_YELLOW     "\033[1;33m"
+#define ANSI_RED        "\033[1;31m"
+#define ANSI_MAGENTA    "\033[35m"
+#define ANSI_BLUE       "\033[1;34m"
+
 static void print_usage(const char *progname)
 {
 	printf("Usage: %s [OPTIONS]\n", progname);
 	printf("Options:\n");
 	printf("  -a, --all         Display all tasks (default)\n");
 	printf("  -t, --tree        Display hierarchical process tree\n");
+	printf("  -T, --tui         Launch interactive curses dashboard (tools/tui)\n");
 	printf("  -p, --pid <PID>   Filter by process ID\n");
 	printf("  -c, --comm <NAME> Filter by command name (substring match)\n");
 	printf("  -s, --state <C>   Filter by state character (R, S, D, Z, T, etc.)\n");
@@ -38,11 +51,16 @@ int main(int argc, char *argv[])
 	const char *filter_comm = NULL;
 	char filter_state = '\0';
 	const char *filter_type = NULL;
+	bool use_color = isatty(STDOUT_FILENO);
 
 	for (int i = 1; i < argc; i++) {
 		if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
 			print_usage(argv[0]);
 			return 0;
+		} else if (strcmp(argv[i], "-T") == 0 || strcmp(argv[i], "--tui") == 0) {
+			execlp("./tools/tui", "./tools/tui", NULL);
+			perror("execlp ./tools/tui");
+			return 1;
 		} else if (strcmp(argv[i], "-t") == 0 || strcmp(argv[i], "--tree") == 0) {
 			show_tree = true;
 		} else if (strcmp(argv[i], "-S") == 0 || strcmp(argv[i], "--stats") == 0) {
@@ -71,7 +89,7 @@ int main(int argc, char *argv[])
 	if (!fp) {
 		perror("fopen");
 		fprintf(stderr, "\nFailed to open %s.\n", filepath);
-		fprintf(stderr, "Ensure task_lister kernel module is loaded: sudo insmod task_lister.ko\n");
+		fprintf(stderr, "Ensure task_lister kernel module is loaded: sudo insmod task_lister.ko or ./start.sh\n");
 		return 1;
 	}
 
@@ -82,7 +100,19 @@ int main(int argc, char *argv[])
 
 	if (show_tree) {
 		while ((nread = getline(&line, &len, fp)) != -1) {
-			printf("%s", line);
+			if (use_color) {
+				if (strstr(line, "PROCESS HIERARCHY TREE") || line[0] == '=') {
+					printf("%s%s%s", ANSI_BOLD_CYAN, line, ANSI_RESET);
+				} else if (strstr(line, "swapper/0")) {
+					printf("%s%s%s", ANSI_GREEN, line, ANSI_RESET);
+				} else if (strstr(line, "|--")) {
+					printf("%s%s%s", ANSI_CYAN, line, ANSI_RESET);
+				} else {
+					printf("%s", line);
+				}
+			} else {
+				printf("%s", line);
+			}
 		}
 	} else {
 		while ((nread = getline(&line, &len, fp)) != -1) {
@@ -91,18 +121,36 @@ int main(int argc, char *argv[])
 			}
 
 			if (show_stats_only) {
-				if (in_summary)
+				if (in_summary) {
+					if (use_color)
+						printf("%s%s%s", ANSI_GREEN, line, ANSI_RESET);
+					else
+						printf("%s", line);
+				}
+				continue;
+			}
+
+			if (line[0] == '=') {
+				if (use_color)
+					printf("%s%s%s", ANSI_DIM, line, ANSI_RESET);
+				else
 					printf("%s", line);
 				continue;
 			}
 
-			if (line[0] == '=' || strstr(line, "PID      TGID")) {
-				printf("%s", line);
+			if (strstr(line, "PID      TGID")) {
+				if (use_color)
+					printf("%s%s%s", ANSI_BOLD_CYAN, line, ANSI_RESET);
+				else
+					printf("%s", line);
 				continue;
 			}
 
 			if (in_summary) {
-				printf("%s", line);
+				if (use_color)
+					printf("%s%s%s", ANSI_GREEN, line, ANSI_RESET);
+				else
+					printf("%s", line);
 				continue;
 			}
 
@@ -124,6 +172,17 @@ int main(int argc, char *argv[])
 					continue;
 				if (filter_type && strcmp(type, filter_type) != 0)
 					continue;
+
+				if (use_color) {
+					const char *state_col = (state == 'R') ? ANSI_GREEN :
+					                        (state == 'D') ? ANSI_YELLOW :
+					                        (state == 'Z') ? ANSI_RED : ANSI_CYAN;
+
+					printf("%-8d %-8d %-8d %-6u %s%-6c%s %-6d %-6d %-8s %s%-24s%s\n",
+					       pid, tgid, ppid, uid, state_col, state, ANSI_RESET,
+					       prio, nice, type, ANSI_BOLD, comm, ANSI_RESET);
+					continue;
+				}
 			}
 
 			printf("%s", line);
